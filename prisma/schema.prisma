@@ -1,0 +1,72 @@
+// Instale: npx prisma init
+// Configure DATABASE_URL no .env.local com sua URL do Supabase
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String    @id @default(cuid())
+  name            String
+  whatsappPhone   String    @unique
+  salarioMensal   Float
+  createdAt       DateTime  @default(now())
+  
+  bankAccounts    BankAccount[]
+  monthlyGoals    MonthlyGoal[]
+  aiInsights      AiInsight[]
+}
+
+model BankAccount {
+  id            String    @id @default(cuid())
+  userId        String
+  pluggyItemId  String
+  banco         String
+  tipo          String    // checking, savings, credit
+  saldo         Float
+  updatedAt     DateTime  @updatedAt
+  
+  user          User      @relation(fields: [userId], references: [id])
+  transactions  Transaction[]
+}
+
+model Transaction {
+  id            String    @id @default(cuid())
+  accountId     String
+  valor         Float
+  descricao     String
+  categoria     String
+  data          DateTime
+  isEssencial   Boolean   @default(true)
+  pluggyId      String?   @unique
+  
+  account       BankAccount @relation(fields: [accountId], references: [id])
+}
+
+model MonthlyGoal {
+  id              String    @id @default(cuid())
+  userId          String
+  mes             DateTime
+  salario         Float
+  limiteFixo      Float
+  limiteVariavel  Float
+  metaPoupanca    Float
+  
+  user            User      @relation(fields: [userId], references: [id])
+}
+
+model AiInsight {
+  id              String    @id @default(cuid())
+  userId          String
+  tipo            String    // weekly_report, high_spend_alert, mid_month, goal_at_risk
+  mensagem        String
+  createdAt       DateTime  @default(now())
+  enviadoWhatsapp Boolean   @default(false)
+  
+  user            User      @relation(fields: [userId], references: [id])
+}
